@@ -14,6 +14,7 @@ public class EmailProperties {
     private String recipientsCardiff;
     private String recipientsEdinburgh;
     private String recipientsBelfast;
+    private boolean sendDissolutionTeamEmail = true;
 
     // Getters and setters
     public String getSubject() { return subject; }
@@ -39,4 +40,7 @@ public class EmailProperties {
 
     public String getRecipientsBelfast() { return recipientsBelfast; }
     public void setRecipientsBelfast(String recipientsBelfast) { this.recipientsBelfast = recipientsBelfast; }
+
+    public boolean isSendDissolutionTeamEmail() { return sendDissolutionTeamEmail; }
+    public void setSendDissolutionTeamEmail(boolean sendDissolutionTeamEmail) { this.sendDissolutionTeamEmail = sendDissolutionTeamEmail; }
 }
