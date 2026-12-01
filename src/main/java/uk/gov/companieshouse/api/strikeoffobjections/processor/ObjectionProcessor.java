@@ -97,7 +97,7 @@ public class ObjectionProcessor {
             sendInternalEmail(objection, companyProfile, httpRequestId);
             apiLogger.debugContext(httpRequestId, "sendInternalEmail completed", Map.of(LOG_OBJECTION_ID_KEY, objection.getId()));
         } else {
-            apiLogger.infoContext(httpRequestId, "Dissolution team email disabled by feature flag; skipping",
+            apiLogger.debugContext(httpRequestId, "Dissolution team email disabled by feature flag; skipping",
                     Map.of(LOG_OBJECTION_ID_KEY, objection.getId()));
         }
         // Send customer email
