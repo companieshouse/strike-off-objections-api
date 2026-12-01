@@ -75,6 +75,7 @@ This is common to all the endpoints.
 | `EMAIL_SUBJECT`                                 | {{ COMPANY_NUMBER }}: Objection Application Submitted | Reference to company objection is raised against.                                         |
 | `EMAIL_SUBMITTED_EXTERNAL_TEMPLATE_MESSAGE_TYPE` | strike_off_objections_application_submitted_external  | Ensures notification api sends the correct email relating to what the user has requested. |
 | `EMAIL_SUBMITTED_INTERNAL_TEMPLATE_MESSAGE_TYPE` | strike_off_objections_application_submitted_internal  | Ensures notification api sends the correct email relating to what the user has requested. |
+| `FEATURE_FLAG_SEND_DISSOLUTION_TEAM_EMAIL`      | false                                                 | Defaults to true if unset. When false, the internal dissolution team email is not sent (CHIPS only). |
 | `FEATURE_FLAG_SEND_CHIPS_CONTACT_DATA`          | true                                                  | Temporary feature flag.                                                                   |
 | `FILE_TRANSFER_SERVICE_URL`                     | `https://<AWS_URL>/strike-off-objections/files`       | Allows upload of user documents.                                                          |
 | `CHS_INTERNAL_API_KEY`                          | <API_KEY>                                             | Secures access to the file transfer service.                                              |

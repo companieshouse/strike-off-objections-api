@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import uk.gov.companieshouse.api.model.company.CompanyProfileApi;
 import uk.gov.companieshouse.api.strikeoffobjections.common.ApiLogger;
 import uk.gov.companieshouse.api.strikeoffobjections.common.LogConstants;
+import uk.gov.companieshouse.api.strikeoffobjections.config.EmailProperties;
 import uk.gov.companieshouse.api.strikeoffobjections.exception.InvalidObjectionStatusException;
 import uk.gov.companieshouse.api.strikeoffobjections.model.entity.Objection;
 import uk.gov.companieshouse.api.strikeoffobjections.model.entity.ObjectionStatus;
@@ -24,7 +25,7 @@ import uk.gov.companieshouse.service.ServiceException;
  * <p>
  * Will only process Objection if status = SUBMITTED
  * Calls Chips to place stop against company
- * Sends email
+ * Sends dissolution team email (only if FEATURE_FLAG_SEND_DISSOLUTION_TEAM_EMAIL is true) and customer email
  */
 @Component
 public class ObjectionProcessor {
@@ -38,6 +39,7 @@ public class ObjectionProcessor {
     private IChipsService chipsService;
     private ApiLogger apiLogger;
     private ObjectionRepository objectionRepository;
+    private EmailProperties emailProperties;
 
     @Autowired
     public ObjectionProcessor(
@@ -45,12 +47,14 @@ public class ObjectionProcessor {
             ICompanyProfileService companyProfileService,
             IChipsService chipsService,
             ApiLogger apiLogger,
-            ObjectionRepository objectionRepository) {
+            ObjectionRepository objectionRepository,
+            EmailProperties emailProperties) {
         this.emailService = emailService;
         this.companyProfileService = companyProfileService;
         this.chipsService = chipsService;
         this.apiLogger = apiLogger;
         this.objectionRepository = objectionRepository;
+        this.emailProperties = emailProperties;
     }
 
     /**
@@ -89,8 +93,14 @@ public class ObjectionProcessor {
             LogConstants.COMPANY_NUMBER.getValue(), objection.getCompanyNumber()));
         sendObjectionToChips(objection, httpRequestId);
         apiLogger.debugContext(httpRequestId, "sendObjectionToChips completed", Map.of(LOG_OBJECTION_ID_KEY, objection.getId()));
-        sendInternalEmail(objection, companyProfile, httpRequestId);
-        apiLogger.debugContext(httpRequestId, "sendInternalEmail completed", Map.of(LOG_OBJECTION_ID_KEY, objection.getId()));
+        if (emailProperties.isSendDissolutionTeamEmail()) {
+            sendInternalEmail(objection, companyProfile, httpRequestId);
+            apiLogger.debugContext(httpRequestId, "sendInternalEmail completed", Map.of(LOG_OBJECTION_ID_KEY, objection.getId()));
+        } else {
+            apiLogger.infoContext(httpRequestId, "Dissolution team email disabled by feature flag; skipping",
+                    Map.of(LOG_OBJECTION_ID_KEY, objection.getId()));
+        }
+        // Send customer email
         sendExternalEmail(objection, companyProfile, httpRequestId);
         apiLogger.debugContext(httpRequestId, "sendExternalEmail completed", Map.of(LOG_OBJECTION_ID_KEY, objection.getId()));
         // Update status to PROCESSED
